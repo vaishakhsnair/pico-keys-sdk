@@ -44,7 +44,7 @@ static inline void task_wrapper(void *arg) {
 }
 #define multicore_launch_func_core1(func) xTaskCreatePinnedToCore(task_wrapper, "core1", 4096*ITF_TOTAL*2, (void *)func, CONFIG_TINYUSB_TASK_PRIORITY - 2, &hcore1, ESP32_CORE1)
 #define multicore_reset_core1() do { if (hcore1) { eTaskState e = eTaskGetState(hcore1); if (e <= eSuspended) { vTaskDelete(hcore1); }} }while(0)
-#define sleep_ms(a) vTaskDelay(a / portTICK_PERIOD_MS)
+#define sleep_ms(a) vTaskDelay((a) / portTICK_PERIOD_MS > 0 ? (a) / portTICK_PERIOD_MS : 1)
 static inline uint32_t board_millis(void) {
     return ( ( ((uint64_t) xTaskGetTickCount()) * 1000) / configTICK_RATE_HZ );
 }

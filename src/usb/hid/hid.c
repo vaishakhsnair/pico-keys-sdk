@@ -95,6 +95,7 @@ int driver_init_hid() {
 
     hid_tx[ITF_HID_CTAP].w_ptr = hid_tx[ITF_HID_CTAP].r_ptr = 0;
     send_buffer_size[ITF_HID_CTAP] = 0;
+    init_fido();
     return 0;
 }
 

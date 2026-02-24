@@ -140,6 +140,8 @@ void usb_init() {
 #endif
 #ifdef ESP_PLATFORM
     usb_desc_setup();
+    extern void init_fido();
+    init_fido();
 #endif
 }
 

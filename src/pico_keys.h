@@ -152,6 +152,7 @@ extern void low_flash_available();
 extern int flash_clear_file(file_t *file);
 
 extern int (*button_pressed_cb)(uint8_t);
+extern int (*button_long_pressed_cb)(void);
 
 extern bool is_req_button_pending();
 

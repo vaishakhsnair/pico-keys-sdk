@@ -74,8 +74,8 @@ extern uint32_t FLASH_SIZE_BYTES;
 
 extern void flash_set_bounds(uintptr_t start, uintptr_t end);
 
-extern const uintptr_t start_data_pool;
-extern const uintptr_t end_rom_pool;
+extern uintptr_t start_data_pool;
+extern uintptr_t end_rom_pool;
 
 typedef struct page_flash {
     uint8_t page[FLASH_SECTOR_SIZE];

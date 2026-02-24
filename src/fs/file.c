@@ -22,10 +22,10 @@
 #include "asn1.h"
 #include "apdu.h"
 
-extern const uintptr_t end_data_pool;
-extern const uintptr_t start_data_pool;
-extern const uintptr_t end_rom_pool;
-extern const uintptr_t start_rom_pool;
+extern uintptr_t end_data_pool;
+extern uintptr_t start_data_pool;
+extern uintptr_t end_rom_pool;
+extern uintptr_t start_rom_pool;
 extern int flash_write_data_to_file(file_t *file, const uint8_t *data, uint16_t len);
 extern int flash_program_block(uintptr_t addr, const uint8_t *data, size_t len);
 extern uintptr_t flash_read_uintptr(uintptr_t addr);
@@ -255,7 +255,7 @@ void scan_region(bool persistent)
         num_files = 0;
     }
     for (uintptr_t base = flash_read_uintptr(endp); base >= startp; base = flash_read_uintptr(base)) {
-        if (base == 0x0) { //all is empty
+        if (base == 0x0 || base == 0xffffffff) { //all is empty or corrupted
             break;
         }
 
@@ -285,10 +285,10 @@ void scan_flash() {
     uint32_t r1 = (uint32_t)(*(uintptr_t *) flash_read(end_rom_pool)), r2 = (uint32_t)(*(uintptr_t *) flash_read(end_rom_pool + sizeof(uintptr_t)));
     if ((r1 == 0xffffffff || r1 == 0xefefefef) && (r2 == 0xffffffff || r2 == 0xefefefef)) {
         printf("First initialization (or corrupted!)\n");
-        uint8_t empty[sizeof(uintptr_t) * 2 + sizeof(uint32_t)];
-        memset(empty, 0, sizeof(empty));
-        flash_program_block(end_data_pool, empty, sizeof(empty));
-        flash_program_block(end_rom_pool, empty, sizeof(empty));
+        //uint8_t empty[sizeof(uintptr_t) * 2 + sizeof(uint32_t)];
+        //memset(empty, 0, sizeof(empty));
+        //flash_program_block(end_data_pool, empty, sizeof(empty));
+        //flash_program_block(end_rom_pool, empty, sizeof(empty));
         //low_flash_available();
         //wait_flash_finish();
     }

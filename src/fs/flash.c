@@ -83,9 +83,18 @@ uintptr_t allocate_free_addr(uint16_t size, bool persistent) {
         startp = start_rom_pool;
     }
     for (uintptr_t base = endp; base >= startp; base = next_base) {
+        if (base == 0xffffffff) {
+             next_base = 0x0; // Treat as end/empty
+             continue;
+        } else {
+             next_base = flash_read_uintptr(base);
+             if (next_base == 0xffffffff) next_base = 0x0;
+        }
         uintptr_t addr_alg = base & -FLASH_SECTOR_SIZE; //start address of sector
+        if (base < real_size) break;
         uintptr_t potential_addr = base - real_size;
-        next_base = flash_read_uintptr(base);
+        if (potential_addr < startp) break;
+
         //printf("nb %x %x %x %x\n",base,next_base,addr_alg,potential_addr);
         //printf("fid %x\n",flash_read_uint16(next_base+sizeof(uintptr_t)));
         if (next_base == 0x0) { //we are at the end
@@ -97,7 +106,10 @@ uintptr_t allocate_free_addr(uint16_t size, bool persistent) {
                 return potential_addr;
             }
             else if (addr_alg - FLASH_SECTOR_SIZE >= startp) {   //check whether it fits in the next sector, so we take addr_aligned as the base
+                if (addr_alg < real_size) return 0x0;
                 potential_addr = addr_alg - real_size;
+                if (potential_addr < startp) return 0x0;
+                
                 flash_program_uintptr(potential_addr, 0x0);
                 flash_program_uintptr(potential_addr + sizeof(uintptr_t), base);
                 flash_program_uintptr(base, potential_addr);

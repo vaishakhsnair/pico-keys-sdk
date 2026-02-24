@@ -104,6 +104,7 @@ int select_app(const uint8_t *aid, size_t aid_len) {
 }
 
 int (*button_pressed_cb)(uint8_t) = NULL;
+int (*button_long_pressed_cb)(void) = NULL;
 
 void execute_tasks();
 
@@ -195,6 +196,8 @@ bool picok_board_button_read(void) {
 #endif
 bool button_pressed_state = false;
 uint32_t button_pressed_time = 0;
+uint32_t button_down_time = 0;
+bool long_press_handled = false;
 uint8_t button_press = 0;
 bool wait_button() {
     uint32_t button_timeout = 15000;
@@ -212,7 +215,7 @@ bool wait_button() {
     req_button_pending = true;
     while (picok_board_button_read() == false && cancel_button == false) {
         execute_tasks();
-        //sleep_ms(10);
+        sleep_ms(10);
         if (start_button + button_timeout < board_millis()) { /* timeout */
             timeout = true;
             break;
@@ -221,7 +224,7 @@ bool wait_button() {
     if (!timeout) {
         while (picok_board_button_read() == true && cancel_button == false) {
             execute_tasks();
-            //sleep_ms(10);
+            sleep_ms(10);
             if (start_button + 15000 < board_millis()) { /* timeout */
                 timeout = true;
                 break;
@@ -264,19 +267,36 @@ void core0_loop() {
         if (button_pressed_cb && board_millis() > 1000 && !is_busy()) { // wait 1 second to boot up
             bool current_button_state = picok_board_button_read();
             if (current_button_state != button_pressed_state) {
-                if (current_button_state == false) { // unpressed
-                    if (button_pressed_time == 0 || button_pressed_time + 1000 > board_millis()) {
-                        button_press++;
+                if (current_button_state == false) { // unpressed (released)
+                    if (long_press_handled == false) {
+                         if (button_pressed_time == 0 || button_pressed_time + 1000 > board_millis()) {
+                            button_press++;
+                         }
+                         button_pressed_time = board_millis();
                     }
-                    button_pressed_time = board_millis();
+                    long_press_handled = false;
+                } else { // pressed
+                    button_down_time = board_millis();
+                    long_press_handled = false;
                 }
                 button_pressed_state = current_button_state;
             }
-            if (button_pressed_time > 0 && button_press > 0 && button_pressed_time + 1000 < board_millis() && button_pressed_state == false) {
-                if (button_pressed_cb != NULL) {
-                    (*button_pressed_cb)(button_press);
+            if (button_pressed_state == true) {
+                if (long_press_handled == false && button_down_time > 0 && (board_millis() - button_down_time > 3000)) {
+                    if (button_long_pressed_cb != NULL) {
+                        (*button_long_pressed_cb)();
+                    }
+                    long_press_handled = true;
+                    button_pressed_time = 0;
+                    button_press = 0;
                 }
-                button_pressed_time = button_press = 0;
+            } else {
+                 if (button_pressed_time > 0 && button_press > 0 && button_pressed_time + 1000 < board_millis()) {
+                    if (button_pressed_cb != NULL) {
+                        (*button_pressed_cb)(button_press);
+                    }
+                    button_pressed_time = button_press = 0;
+                }
             }
         }
 #endif
