@@ -27,11 +27,25 @@
 #include "pico_keys_version.h"
 #include "usb.h"
 
+// Default USB identity for local/custom builds.
+// Override with -DUSB_VID=0x#### -DUSB_PID=0x#### if you own a VID/PID pair.
 #ifndef USB_VID
 #define USB_VID   0xFEFF
 #endif
 #ifndef USB_PID
 #define USB_PID   0xFCFD
+#endif
+
+#ifndef USB_MANUFACTURER_STR
+#define USB_MANUFACTURER_STR "LibreKeys"
+#endif
+
+#ifndef USB_PRODUCT_STR
+#define USB_PRODUCT_STR "LibreKeys FIDO Key"
+#endif
+
+#ifndef USB_CONFIG_IF_STR
+#define USB_CONFIG_IF_STR "Config"
 #endif
 
 #if defined(PICO_PLATFORM) || defined(ESP_PLATFORM)
@@ -318,10 +332,10 @@ uint8_t const *tud_descriptor_bos_cb(void) {
 // array of pointer to string descriptors
 char const *string_desc_arr [] = {
     (const char[]) { 0x09, 0x04 }, // 0: is supported language is English (0x0409)
-    "Pol Henarejos",                     // 1: Manufacturer
-    "Pico Key",                       // 2: Product
+    USB_MANUFACTURER_STR,               // 1: Manufacturer
+    USB_PRODUCT_STR,                    // 2: Product
     "11223344",                      // 3: Serials, should use chip ID
-    "Config"               // 4: Vendor Interface
+    USB_CONFIG_IF_STR                  // 4: Vendor Interface
 };
 
 #ifdef ESP_PLATFORM

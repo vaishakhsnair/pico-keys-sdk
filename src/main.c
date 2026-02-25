@@ -29,7 +29,10 @@
 #include "rom/gpio.h"
 #include "tinyusb.h"
 #include "esp_efuse.h"
-#define BOOT_PIN GPIO_NUM_0
+#define USER_PRESENCE_PIN GPIO_NUM_3
+// Fingerprint touch/IRQ polarity for user-presence GPIO.
+// This module wiring is configured active-low.
+#define USER_PRESENCE_ACTIVE_LEVEL 0
 #elif defined(PICO_PLATFORM)
 #include "pico/stdlib.h"
 #include "bsp/board.h"
@@ -148,8 +151,33 @@ int gettimeofday(struct timeval* tp, struct timezone* tzp)
 #if !defined(ENABLE_EMULATION)
 #ifdef ESP_PLATFORM
 bool picok_board_button_read() {
-    int boot_state = gpio_get_level(BOOT_PIN);
-    return boot_state == 0;
+    int up_state = gpio_get_level(USER_PRESENCE_PIN);
+    bool pressed = (up_state == USER_PRESENCE_ACTIVE_LEVEL);
+    static bool log_state_initialized = false;
+    static bool last_pressed_state = false;
+
+    if (!log_state_initialized) {
+        log_state_initialized = true;
+        last_pressed_state = pressed;
+        if (pressed) {
+            led_set_override(LED_COLOR_GOLD, MAX_BTNESS);
+        } else {
+            led_clear_override();
+        }
+    } else if (pressed != last_pressed_state) {
+        if (pressed) {
+            led_set_override(LED_COLOR_GOLD, MAX_BTNESS);
+        } else {
+            led_clear_override();
+        }
+        printf("[up] fingerprint touch %s (gpio=%d raw=%d)\n",
+               pressed ? "press" : "release",
+               USER_PRESENCE_PIN,
+               up_state);
+        last_pressed_state = pressed;
+    }
+
+    return pressed;
 }
 #elif defined(PICO_PLATFORM)
 bool __no_inline_not_in_flash_func(picok_get_bootsel_button)() {
@@ -358,9 +386,10 @@ int main(void) {
 
 #ifndef ENABLE_EMULATION
 #ifdef ESP_PLATFORM
-    gpio_pad_select_gpio(BOOT_PIN);
-    gpio_set_direction(BOOT_PIN, GPIO_MODE_INPUT);
-    gpio_pulldown_dis(BOOT_PIN);
+    gpio_pad_select_gpio(USER_PRESENCE_PIN);
+    gpio_set_direction(USER_PRESENCE_PIN, GPIO_MODE_INPUT);
+    gpio_pullup_dis(USER_PRESENCE_PIN);
+    gpio_pulldown_dis(USER_PRESENCE_PIN);
 
     tusb_cfg.string_descriptor[3] = pico_serial_str;
     if (phy_data.usb_product_present) {

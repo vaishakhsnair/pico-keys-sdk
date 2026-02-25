@@ -30,6 +30,9 @@
 led_driver_t *led_driver = NULL;
 
 static uint32_t led_mode = MODE_NOT_MOUNTED;
+static bool led_override_active = false;
+static uint8_t led_override_color = LED_COLOR_OFF;
+static uint32_t led_override_brightness = MAX_BTNESS;
 
 void led_set_mode(uint32_t mode) {
     led_mode = mode;
@@ -37,6 +40,16 @@ void led_set_mode(uint32_t mode) {
 
 uint32_t led_get_mode() {
     return led_mode;
+}
+
+void led_set_override(uint8_t color, uint32_t led_brightness) {
+    led_override_color = color;
+    led_override_brightness = led_brightness;
+    led_override_active = true;
+}
+
+void led_clear_override() {
+    led_override_active = false;
 }
 
 void led_blinking_task() {
@@ -49,6 +62,15 @@ void led_blinking_task() {
 #ifdef PICO_DEFAULT_LED_PIN_INVERTED
     state = !state;
 #endif
+
+    if (led_override_active) {
+        if (board_millis() - last_led_update_ms > 2) {
+            led_driver->set_color(led_override_color, led_override_brightness, 1.0f);
+            last_led_update_ms = board_millis();
+        }
+        return;
+    }
+
     uint32_t led_brightness = (led_mode & LED_BTNESS_MASK) >> LED_BTNESS_SHIFT;
     uint32_t led_color = (led_mode & LED_COLOR_MASK) >> LED_COLOR_SHIFT;
     uint32_t led_off = (led_mode & LED_OFF_MASK) >> LED_OFF_SHIFT;
@@ -83,6 +105,7 @@ void led_blinking_task() {
 
 void led_off_all() {
 #if defined(PICO_PLATFORM) || defined(ESP_PLATFORM)
+    led_clear_override();
     led_driver->set_color(LED_COLOR_OFF, 0, 0);
 #endif
 }

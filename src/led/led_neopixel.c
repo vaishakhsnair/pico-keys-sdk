@@ -33,6 +33,7 @@ tNeopixel pixel[] = {
     { 0, NP_RGB(255,  0, 255) }, /* magenta */
     { 0, NP_RGB(0, 255,  255) }, /* cyan */
     { 0, NP_RGB(255, 255,  255) }, /* white */
+    { 0, NP_RGB(255, 215,  0) }, /* gold */
 };
 
 #if defined(CONFIG_IDF_TARGET_ESP32S3)

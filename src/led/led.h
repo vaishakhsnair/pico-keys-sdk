@@ -18,6 +18,7 @@
 #ifndef _LED_H_
 #define _LED_H_
 
+#include <stdbool.h>
 #include <stdint.h>
 
 enum {
@@ -28,7 +29,8 @@ enum {
     LED_COLOR_YELLOW,
     LED_COLOR_MAGENTA,
     LED_COLOR_CYAN,
-    LED_COLOR_WHITE
+    LED_COLOR_WHITE,
+    LED_COLOR_GOLD
 };
 
 #define LED_OFF_BITS        12
@@ -37,7 +39,7 @@ enum {
 #define LED_ON_BITS         12
 #define LED_ON_SHIFT        LED_OFF_BITS
 #define LED_ON_MASK         (((1 << LED_ON_BITS) - 1) << LED_ON_SHIFT)
-#define LED_COLOR_BITS      3
+#define LED_COLOR_BITS      4
 #define LED_COLOR_SHIFT     (LED_ON_BITS + LED_OFF_BITS)
 #define LED_COLOR_MASK      (((1 << LED_COLOR_BITS) - 1) << LED_COLOR_SHIFT)
 #define LED_BTNESS_BITS     4
@@ -63,6 +65,8 @@ enum  {
 
 extern void led_set_mode(uint32_t mode);
 extern uint32_t led_get_mode();
+extern void led_set_override(uint8_t color, uint32_t led_brightness);
+extern void led_clear_override();
 extern void led_blinking_task();
 extern void led_off_all();
 extern void led_init();

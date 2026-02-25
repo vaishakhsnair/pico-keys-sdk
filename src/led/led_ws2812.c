@@ -97,7 +97,8 @@ static struct urgb_color urgb_color_table[] = {
     {0xff, 0xff, 0x00}, // 4: yellow    LED_COLOR_YELLOW
     {0xff, 0x00, 0xff}, // 5: magenta   LED_COLOR_MAGENTA
     {0x00, 0xff, 0xff}, // 6: cyan      LED_COLOR_CYAN
-    {0xff, 0xff, 0xff}  // 7: white     LED_COLOR_WHITE
+    {0xff, 0xff, 0xff}, // 7: white     LED_COLOR_WHITE
+    {0xff, 0xd7, 0x00}  // 8: gold      LED_COLOR_GOLD
 };
 
 static inline uint32_t urgb_u32(uint8_t r, uint8_t g, uint8_t b) {

@@ -40,7 +40,8 @@ uint8_t pixel[][3] = {
     {0, 0, 1}, // 4: yellow
     {0, 1, 0}, // 5: magenta
     {1, 0, 0}, // 6: cyan
-    {0, 0, 0}  // 7: white
+    {0, 0, 0}, // 7: white
+    {0, 0, 1}  // 8: gold (mapped to yellow on simple RGB indicator)
 };
 
 void led_driver_init_pimoroni() {
