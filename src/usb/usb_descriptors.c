@@ -48,8 +48,16 @@
 #define USB_CONFIG_IF_STR "Config"
 #endif
 
-#if defined(PICO_PLATFORM) || defined(ESP_PLATFORM)
+#if defined(PICO_PLATFORM)
 #define USB_BCD   0x0210
+#elif defined(ESP_PLATFORM)
+// Advertise USB 2.1 only when WebCCID/WCID (BOS/WebUSB/MS OS descriptors) is enabled.
+// Windows is stricter here and can fail start if BOS handling is inconsistent.
+#if defined(USB_ITF_WCID) && USB_ITF_WCID
+#define USB_BCD   0x0210
+#else
+#define USB_BCD   0x0200
+#endif
 #else
 #define USB_BCD   0x0110
 #endif
@@ -218,7 +226,7 @@ uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
 }
 #endif
 
-#ifdef USB_ITF_WCID
+#if defined(USB_ITF_WCID) && USB_ITF_WCID
 
 #define BOS_TOTAL_LEN     (TUD_BOS_DESC_LEN + TUD_BOS_WEBUSB_DESC_LEN + TUD_BOS_MICROSOFT_OS_DESC_LEN)
 #define MS_OS_20_DESC_LEN  0xB2
@@ -268,6 +276,9 @@ uint8_t desc_ms_os_20[] = {
   '8', 0x00, 'A', 0x00, 'F', 0x00, 'F', 0x00, 'F', 0x00, '9', 0x00, 'D', 0x00, '}', 0x00, 0x00, 0x00, 0x00, 0x00
 };
 bool tud_vendor_control_xfer_cb(uint8_t rhport, uint8_t stage, tusb_control_request_t const * request) {
+    if (ITF_WCID == ITF_INVALID) {
+        return false;
+    }
     // nothing to with DATA & ACK stage
     if (stage != CONTROL_STAGE_SETUP)
         return true;
@@ -320,6 +331,9 @@ uint8_t const desc_bos[] = {
 };
 
 uint8_t const *tud_descriptor_bos_cb(void) {
+    if (ITF_WCID == ITF_INVALID) {
+        return NULL;
+    }
     return desc_bos;
 }
 

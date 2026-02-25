@@ -42,7 +42,11 @@ static inline void task_wrapper(void *arg) {
     func(NULL);
     vTaskDelete(NULL);
 }
-#define multicore_launch_func_core1(func) xTaskCreatePinnedToCore(task_wrapper, "core1", 4096*ITF_TOTAL*2, (void *)func, CONFIG_TINYUSB_TASK_PRIORITY - 2, &hcore1, ESP32_CORE1)
+// FIDO operations (makeCredential/getAssertion) can use substantial stack on ESP32-S3.
+// Do not let stack shrink too far when runtime interface count is reduced (e.g. HID-only test mode).
+#define ESP_CORE1_MIN_STACK_BYTES 16384
+#define ESP_CORE1_STACK_BYTES (((4096 * ITF_TOTAL * 2) > ESP_CORE1_MIN_STACK_BYTES) ? (4096 * ITF_TOTAL * 2) : ESP_CORE1_MIN_STACK_BYTES)
+#define multicore_launch_func_core1(func) xTaskCreatePinnedToCore(task_wrapper, "core1", ESP_CORE1_STACK_BYTES, (void *)func, CONFIG_TINYUSB_TASK_PRIORITY - 2, &hcore1, ESP32_CORE1)
 #define multicore_reset_core1() do { if (hcore1) { eTaskState e = eTaskGetState(hcore1); if (e <= eSuspended) { vTaskDelete(hcore1); }} }while(0)
 #define sleep_ms(a) vTaskDelay((a) / portTICK_PERIOD_MS > 0 ? (a) / portTICK_PERIOD_MS : 1)
 static inline uint32_t board_millis(void) {

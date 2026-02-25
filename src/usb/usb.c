@@ -90,12 +90,14 @@ void usb_init() {
     queue_init(&card_to_usb_q, sizeof(uint32_t), 64);
     queue_init(&usb_to_card_q, sizeof(uint32_t), 64);
 
-    uint8_t enabled_usb_itf = PHY_USB_ITF_CCID | PHY_USB_ITF_WCID | PHY_USB_ITF_HID | PHY_USB_ITF_KB;
+    uint8_t enabled_usb_itf = PHY_USB_ITF_HID;
 #ifndef ENABLE_EMULATION
     if (phy_data.enabled_usb_itf_present) {
         enabled_usb_itf = phy_data.enabled_usb_itf;
     }
 #endif
+    // Diagnostic Windows enumeration mode: keep only CTAP HID.
+    enabled_usb_itf = PHY_USB_ITF_HID;
 
 #ifdef USB_ITF_HID
     ITF_HID_TOTAL = 0;
