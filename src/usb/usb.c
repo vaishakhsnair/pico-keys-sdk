@@ -96,8 +96,20 @@ void usb_init() {
         enabled_usb_itf = phy_data.enabled_usb_itf;
     }
 #endif
-    // Diagnostic Windows enumeration mode: keep only CTAP HID.
+#if ENABLE_WINDOWS_DIAGNOSTIC_HID_ONLY
+    // Optional diagnostic mode for Windows enumeration issues: keep only CTAP HID.
     enabled_usb_itf = PHY_USB_ITF_HID;
+#else
+    // Ensure composite builds expose the mandatory interfaces even if older
+    // firmware persisted a HID-only interface mask.
+    enabled_usb_itf |= PHY_USB_ITF_HID;
+#ifdef USB_ITF_CCID
+    enabled_usb_itf |= PHY_USB_ITF_CCID;
+#ifdef USB_ITF_WCID
+    enabled_usb_itf |= PHY_USB_ITF_WCID;
+#endif
+#endif
+#endif
 
 #ifdef USB_ITF_HID
     ITF_HID_TOTAL = 0;

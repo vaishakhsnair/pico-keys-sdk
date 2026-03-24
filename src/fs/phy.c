@@ -160,10 +160,27 @@ int phy_unserialize_data(const uint8_t *data, uint16_t len, phy_data_t *phy) {
     }
     if (!phy_data.enabled_usb_itf_present) {
         phy_data.enabled_usb_itf = PHY_USB_ITF_HID;
+#ifdef USB_ITF_CCID
+        phy_data.enabled_usb_itf |= PHY_USB_ITF_CCID;
+#ifdef USB_ITF_WCID
+        phy_data.enabled_usb_itf |= PHY_USB_ITF_WCID;
+#endif
+#endif
         phy_data.enabled_usb_itf_present = true;
     }
-    // Diagnostic Windows enumeration mode: force FIDO HID only.
+#if ENABLE_WINDOWS_DIAGNOSTIC_HID_ONLY
+    // Optional diagnostic mode for Windows enumeration issues.
     phy_data.enabled_usb_itf = PHY_USB_ITF_HID;
+#else
+    // Upgrade older persisted HID-only configs so composite builds expose CCID again.
+    phy_data.enabled_usb_itf |= PHY_USB_ITF_HID;
+#ifdef USB_ITF_CCID
+    phy_data.enabled_usb_itf |= PHY_USB_ITF_CCID;
+#ifdef USB_ITF_WCID
+    phy_data.enabled_usb_itf |= PHY_USB_ITF_WCID;
+#endif
+#endif
+#endif
     return PICOKEY_OK;
 }
 
